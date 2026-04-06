@@ -8,13 +8,13 @@ type AuthenticationMode = 'login' | 'register'
 const authMode = ref<AuthenticationMode>('login')
 
 const baseFormSchema = z.object({
-  email: z.email('Invalid email'),
-  password: z.string('Password is required').min(8, 'Must be at least 8 characters'),
+  email: z.email($t('form.field.email.error.invalid')),
+  password: z.string($t('form.validation.required', { field: $t('form.field.password.label') })).min(8, $t('form.validation.minimum.length', { length: 8 })),
 })
 
 const registerFormSchema = z.object({
   ...baseFormSchema.shape,
-  name: z.string('Name is required').min(1, 'Must be at least 1 character long'),
+  name: z.string($t('form.validation.required', { field: $t('form.field.name.label') })).min(1, $t('form.validation.minimum.length', { length: 1 })),
 })
 
 type LoginSchema = z.output<typeof baseFormSchema>
@@ -25,15 +25,15 @@ const formSchema = computed(() =>
 )
 
 const baseFields: AuthFormField[] = [
-  { name: 'email', type: 'email', label: 'Email', placeholder: 'Enter your email', required: true },
-  { name: 'password', type: 'password', label: 'Password', placeholder: 'Enter your password', required: true },
+  { name: 'email', type: 'email', label: $t('form.field.email.label'), placeholder: $t('form.field.email.placeholder'), required: true },
+  { name: 'password', type: 'password', label: $t('form.field.password.label'), placeholder: $t('form.field.password.placeholder'), required: true },
 ]
 
 const fields = computed<AuthFormField[]>(() =>
   authMode.value === 'login'
     ? baseFields
     : [
-        { name: 'name', type: 'name', label: 'Name', placeholder: 'Enter your name', required: true },
+        { name: 'name', type: 'name', label: $t('form.field.name.label'), placeholder: $t('form.field.name.placeholder'), required: true },
         ...baseFields,
       ],
 )
@@ -45,7 +45,7 @@ async function onSubmit(payload: FormSubmitEvent<LoginSchema | RegisterSchema>) 
 
   if (error) {
     toast.add({
-      title: 'Error',
+      title: $t('common.error.label'),
       description: error.message,
       color: 'error',
     })
@@ -58,20 +58,19 @@ async function onSubmit(payload: FormSubmitEvent<LoginSchema | RegisterSchema>) 
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center gap-4 p-4 h-full min-h-dvh">
-    <UPageCard class="w-full max-w-md">
-      <UAuthForm
-        :schema="formSchema"
-        title="Login"
-        description="Enter your credentials to access your account."
-        icon="i-lucide-user"
-        :fields
-        @submit="onSubmit"
-      />
-      <USeparator />
-      <UButton variant="link" class="mx-auto" @click="authMode = authMode === 'login' ? 'register' : 'login'">
-        Don't have an account? Sign up here
-      </UButton>
-    </UPageCard>
-  </div>
+  <UPageCard>
+    <UAuthForm
+      :schema="formSchema"
+      :title="$t(`auth.form.${authMode}.title`)"
+      :description="$t(`auth.form.${authMode}.description`)"
+      icon="i-lucide-user"
+      :fields
+      :submit="{ label: $t(`auth.form.${authMode}.submit.label`) }"
+      @submit="onSubmit"
+    />
+    <USeparator />
+    <UButton variant="link" class="mx-auto" @click="authMode = authMode === 'login' ? 'register' : 'login'">
+      {{ $t(`auth.form.${authMode === 'login' ? 'register' : 'login'}.account.prompt`) }}
+    </UButton>
+  </UPageCard>
 </template>
