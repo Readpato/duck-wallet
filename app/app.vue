@@ -6,13 +6,6 @@ const toaster: ToasterProps = { position: 'top-right' }
 
 <template>
   <UApp :toaster>
-    <NuxtPage class="page" />
+    <NuxtPage />
   </UApp>
 </template>
-
-<style scoped>
-.page {
-  min-height: 100vh;
-  min-height: 100dvh;
-}
-</style>
