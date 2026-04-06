@@ -1,11 +1,17 @@
+<script setup lang="ts">
+import type { ToasterProps } from '@nuxt/ui'
+
+const toaster: ToasterProps = { position: 'top-right' }
+</script>
+
 <template>
-  <UApp class="app">
-    <NuxtPage />
+  <UApp :toaster>
+    <NuxtPage class="page" />
   </UApp>
 </template>
 
 <style scoped>
-.app {
+.page {
   min-height: 100vh;
   min-height: 100dvh;
 }
